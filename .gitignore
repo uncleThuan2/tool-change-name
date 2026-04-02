@@ -1,2 +1,5 @@
-change-name/.venv
-get-name/.venv
+**/.venv/
+
+**/dist/
+**/build/
+**/*.spec

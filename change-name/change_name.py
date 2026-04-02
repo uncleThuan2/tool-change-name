@@ -85,6 +85,7 @@ class FileRenamerTool:
             renamed_count = 0
             skipped_count = 0
             errors = []
+            order_number = 0  # Counter for sequential numbering
             
             # Process each row in Excel (skip header - start from row 2)
             for row_idx, row in enumerate(ws.iter_rows(min_row=2, values_only=True), 2):
@@ -135,8 +136,11 @@ class FileRenamerTool:
                 if "." in actual_old_name:
                     file_ext = "." + actual_old_name.rsplit(".", 1)[1]
                 
-                # Prepare new filename with extension
-                new_filename_with_ext = new_name + file_ext
+                # Increment order number for sequential naming
+                order_number += 1
+                
+                # Prepare new filename with order number and extension
+                new_filename_with_ext = f"{order_number}. {new_name}{file_ext}"
                 
                 # Rename file
                 try:
@@ -146,6 +150,7 @@ class FileRenamerTool:
                     # Check if new file path already exists
                     if os.path.exists(new_path):
                         errors.append(f"Row {row_idx}: '{new_filename_with_ext}' already exists")
+                        order_number -= 1  # Revert counter on error
                         continue
                     
                     os.rename(old_path, new_path)
@@ -153,6 +158,7 @@ class FileRenamerTool:
                     
                 except Exception as e:
                     errors.append(f"Row {row_idx}: {str(e)}")
+                    order_number -= 1  # Revert counter on error
             
             # Show results
             result_msg = f"✓ Đã đổi tên: {renamed_count} file\n✓ Bỏ qua: {skipped_count} file"
